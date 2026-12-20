@@ -1,0 +1,47 @@
+@import 'tailwindcss';
+
+/* ---------- Design tokens: every colour, font and shadow in the app comes from here ---------- */
+@theme {
+  --color-cream: #efe7d7;        /* the base: rgb(0.938 0.904 0.843) */
+  --color-cream-deep: #e4d9c4;   /* wells, chips, skeletons */
+  --color-ivory: #faf6ee;        /* raised surfaces */
+  --color-line: #d9ccb4;
+  --color-ink: #2b1a12;
+  --color-ink-soft: #6b5546;
+  --color-ember: #d2560a;        /* primary orange */
+  --color-ember-deep: #a84300;   /* orange text on cream */
+  --color-ember-wash: #f6dcc4;
+  --color-leaf: #2f6b45;
+  --color-leaf-wash: #dde6d2;
+  --color-wine: #8e2a2a;
+  --color-wine-wash: #f0d8d0;
+
+  --font-display: var(--font-newsreader), Georgia, serif;
+  --font-sans: var(--font-hanken), system-ui, sans-serif;
+
+  --shadow-lift: 0 1px 2px rgb(70 40 15 / 0.06), 0 10px 24px -12px rgb(70 40 15 / 0.22);
+  --shadow-float: 0 14px 34px -10px rgb(70 30 5 / 0.45);
+}
+
+@layer base {
+  html { -webkit-tap-highlight-color: transparent; }
+  body { @apply bg-cream font-sans text-ink antialiased; }
+  button, select, [role='button'] { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  :focus-visible { outline: 2px solid var(--color-ember-deep); outline-offset: 2px; }
+  h1, h2, h3 { text-wrap: balance; }
+}
+
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+}
+/* Horizontal rail that bleeds to the screen edge. */
+@utility rail {
+  @apply scrollbar-none -mx-5 flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 pb-3;
+}
+@utility display { font-family: var(--font-display); letter-spacing: -0.02em; line-height: 1.08; font-weight: 500; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
