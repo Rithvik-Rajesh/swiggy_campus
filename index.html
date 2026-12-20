@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Swiggy Campus – Prototype</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="stage">
+    <div class="phone">
+      <div class="demo-bar">
+        <span>Demo clock</span>
+        <button data-act="clock" data-v="evening" id="clk-evening">8:30 PM</button>
+        <button data-act="clock" data-v="night" id="clk-night">11:45 PM</button>
+        <a id="mcpmode" class="mode" href="/auth/login">MCP: mock · Connect Swiggy</a>
+      </div>
+      <div id="screen" class="screen"></div>
+      <nav id="nav" class="nav"></nav>
+      <div id="toast" class="toast"></div>
+    </div>
+    <aside class="console">
+      <h3>Swiggy MCP console</h3>
+      <p class="hint">Every Swiggy action in the app is a tool call. <span class="tag mock">mock</span> = simulated, <span class="tag live">live</span> = real MCP via proxy, <span class="tag campus">campus</span> = new Campus-layer logic.</p>
+      <div id="log"></div>
+    </aside>
+  </div>
+  <script src="data.js"></script>
+  <script src="mcp.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
