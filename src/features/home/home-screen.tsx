@@ -14,6 +14,7 @@ import { RestaurantCard } from '@/features/restaurant/restaurant-card';
 import { useApp } from '@/store/app';
 import type { Restaurant } from '@/types';
 import { ActiveOrder } from './active-order';
+import { AssistantLink } from './assistant-link';
 import { CRAVINGS, CravingRail } from './craving-rail';
 import { FeastBanner } from './feast-banner';
 import { HandoffNotice } from './handoff-notice';
@@ -45,6 +46,7 @@ export function HomeScreen() {
         </div>
         <h1 className="display mb-4 text-[2.3rem]">{clock === 'night' ? 'Still up? Eat well.' : 'What’s for dinner?'}</h1>
         <SearchBar key={query} query={query} onSearch={setQuery} />
+        {live.connected && !query && <AssistantLink />}
         <div className="mt-5"><CravingRail query={query} onSelect={setQuery} /></div>
       </header>
 

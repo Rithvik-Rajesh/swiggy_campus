@@ -30,7 +30,7 @@ export const createOrderingSlice: Slice<OrderingSlice> = (set, get) => ({
   cart: EMPTY_CART,
   orders: [],
   rememberRestaurants: (restaurants) => set((s) => ({
-    liveRestaurants: { ...s.liveRestaurants, ...Object.fromEntries(restaurants.map((r) => [r.id, { ...r, menu: s.liveRestaurants[r.id]?.menu ?? [] }])) },
+    liveRestaurants: { ...s.liveRestaurants, ...Object.fromEntries(restaurants.map((r) => [r.id, { ...r, menu: r.menu.length ? r.menu : s.liveRestaurants[r.id]?.menu ?? [] }])) },
   })),
   loadMenu: async (id) => {
     const restaurant = get().liveRestaurants[id];

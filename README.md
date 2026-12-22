@@ -49,6 +49,12 @@ Campus Feast turns a farewell dinner into a fair contest. Students vote, the top
 
 A rota keeps one kitchen open each night. The Bid Board lets students resell sealed food, capped at what they paid.
 
+### Say it, and the cart is ready
+
+Type *"Dinner for 4 under ₹800, one veg"*. The order assistant searches real restaurants through Swiggy's MCP server, reads their menus and builds a cart that feeds everyone. Each Swiggy call appears on screen as it happens. Ask for a change, such as *"make it all veg"*, and it tries again.
+
+The AI chooses the dishes; the app checks them. Our server confirms every dish is on the menu, adds up the bill and turns away any cart over budget. The assistant can't place an order, so a student always reviews the cart first.
+
 ### And the rest
 
 | | |
@@ -73,11 +79,25 @@ Open [localhost:5173](http://localhost:5173). It works straight away with fictio
 
 **To see real restaurants,** open **More → Demo controls → Connect Swiggy**. Keep the app on port 5173, because the login returns to that address.
 
+**To use the order assistant,** connect Swiggy, then sign in to the Claude API and restart the app:
+
+```bash
+ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart
+```
+
+A key can also go in a git-ignored `.env.local` file. Each request uses paid API credit. Everything else in the app works without it.
+
 **Orders are practice runs.** Nothing is sent to a kitchen or charged. Starting the server with `ALLOW_REAL_ORDERS=1` turns on real cash-on-delivery orders of up to ₹1000 from connected restaurants.
 
 ## Under the hood
 
-Next.js 16 · React 19 · TypeScript · Tailwind CSS 4 · Zustand · Motion
+Next.js 16 · React 19 · TypeScript · Tailwind CSS 4 · Zustand · Motion · Swiggy MCP · Claude API
+
+```text
+Student's request → Claude picks a tool → our server calls Swiggy MCP → results go back to Claude
+                                                                      ↓
+                  student reviews the cart ← our server checks dishes and budget
+```
 
 ```text
 src/
@@ -88,12 +108,14 @@ src/
 │   └── layout/     Phone frame, screen wrapper, navigation, cart bar
 ├── store/          App state, one slice per feature
 ├── lib/            Pure logic: fees, cart, feast scoring
-├── server/swiggy/  Login, tokens and Swiggy calls; never sent to the browser
+├── server/
+│   ├── swiggy/     Login, tokens and Swiggy MCP calls; never sent to the browser
+│   └── assistant/  The AI's instructions, its three tools and the cart checks
 └── data/           Fictional campus, kitchens and photo links
 ```
 
 - **One place for the look.** Colours, type and shadows live at the top of [`globals.css`](src/app/globals.css).
-- **Private by default.** Swiggy tokens stay in a git-ignored file on your machine, and your saved address never reaches the browser.
+- **Private by default.** Swiggy tokens stay in a git-ignored file on your machine, and your saved address never reaches the browser or the AI. The assistant sends Claude the student's messages plus restaurant and menu details.
 - **Built for one person at a time.** Tokens are stored per server, so a public deployment would need separate user sessions first.
 
 ---

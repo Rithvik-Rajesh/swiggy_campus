@@ -41,11 +41,15 @@ async function rpc(method: string, params: unknown, notify = false, retry = true
   return message.result;
 }
 
-async function ensureInitialized() {
-  if (runtime.initialized) return;
-  await rpc('initialize', { protocolVersion: '2025-03-26', capabilities: {}, clientInfo: { name: 'swiggy-campus-prototype', version: '0.2.0' } });
-  await rpc('notifications/initialized', {}, true);
-  runtime.initialized = true;
+let starting: Promise<void> | null = null;
+/** Shared by parallel calls, so only one MCP session is opened. */
+function ensureInitialized(): Promise<void> {
+  if (runtime.initialized) return Promise.resolve();
+  return (starting ??= (async () => {
+    await rpc('initialize', { protocolVersion: '2025-03-26', capabilities: {}, clientInfo: { name: 'swiggy-campus-prototype', version: '0.2.0' } });
+    await rpc('notifications/initialized', {}, true);
+    runtime.initialized = true;
+  })().finally(() => { starting = null; }));
 }
 
 /** Calls a Swiggy MCP tool and unwraps its response envelope. */
