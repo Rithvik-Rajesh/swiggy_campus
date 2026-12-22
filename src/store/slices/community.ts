@@ -15,6 +15,8 @@ export interface CommunitySlice {
   resaleItems: ResaleItem[];
   pass: Pass | null;
   passLeft: number;
+  /** Free hand-offs used this month. Carried across plan changes so switching never refills them. */
+  passUsed: number;
   marketStock: Quantities;
   marketCart: Quantities;
   placeBid: (listingId: string, amount: number) => void;
@@ -34,6 +36,7 @@ export const createCommunitySlice: Slice<CommunitySlice> = (set, get) => ({
   resaleItems: [{ id: 'starter', name: 'Tiramisu Cup', photo: PHOTOS.tiramisu, original: 140 }],
   pass: null,
   passLeft: 0,
+  passUsed: 0,
   marketStock: Object.fromEntries(MARKET.map((i) => [i.id, i.stock])),
   marketCart: {},
   placeBid: (id, amount) => {
@@ -60,7 +63,10 @@ export const createCommunitySlice: Slice<CommunitySlice> = (set, get) => ({
   buyPass: (id) => {
     const pass = PASSES.find((p) => p.id === id)!;
     log('campus', 'campus.pass.purchase', { plan: id }, 'active');
-    set({ pass, passLeft: pass.handoffs });
+    const { pass: current, passLeft, passUsed } = get();
+    if (current?.id === id && passLeft > 0) return;
+    const used = current?.id === id ? 0 : passUsed; // buying the same plan again is a renewal
+    set({ pass, passUsed: used, passLeft: Math.max(0, pass.handoffs - used) });
   },
   changeMarketCart: (id, delta) => set((s) => ({ marketCart: changeQuantity(s.marketCart, id, delta) })),
   orderMarket: () => {
