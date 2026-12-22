@@ -23,7 +23,7 @@ export function PassScreen() {
           </section>
         );
       })}
-      <p className="text-sm text-ink-soft">Night Owl pays for itself after about 7 rep hand-offs. This is a demo, so no payment is taken.</p>
+      <p className="text-sm text-ink-soft">Night Owl pays for itself after about 7 rep hand-offs. No payment is taken in this version.</p>
     </Screen>
   );
 }

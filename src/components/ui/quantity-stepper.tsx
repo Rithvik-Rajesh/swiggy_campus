@@ -11,7 +11,7 @@ export function QuantityStepper({ name, quantity, onChange, max = Infinity, clas
     return (
       <button type="button" aria-label={`Add ${name}`} disabled={max <= 0} onClick={() => onChange(1)}
         className={cn(shell, 'border border-line bg-ivory text-ember-deep transition active:scale-95 disabled:opacity-45', className)}>
-        Add
+        <span className="flex items-center justify-center gap-1">Add <Plus className="size-3.5" strokeWidth={2.5} /></span>
       </button>
     );
   }

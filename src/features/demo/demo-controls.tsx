@@ -10,14 +10,20 @@ const TONE = { live: 'leaf', mock: 'neutral', campus: 'ember' } as const;
 
 /** Demo clock, Swiggy connection and the log of every tool call. */
 export function DemoControls() {
-  const { clock, setClock, status, loadStatus } = useApp();
+  const { clock, setClock, status, loadStatus, listings, closeListing } = useApp();
+  const openAuctions = listings.filter((l) => !l.closed);
   const logs = useConsole((s) => s.logs);
   const disconnect = async () => { await fetch('/auth/logout', { method: 'POST' }); await loadStatus(); };
   return (
     <div className="space-y-6">
+      <p className="text-sm text-ink-soft">Campus kitchens, students, reps and feast bids are simulated. Live entries below come from Swiggy.</p>
       <div>
         <h3 className="mb-2 text-sm font-semibold">Campus time</h3>
         <Segmented label="Campus time" value={clock} onChange={setClock} options={[{ value: 'evening', label: HANDOFF_RULES.evening.time }, { value: 'night', label: HANDOFF_RULES.night.time }]} />
+      </div>
+      <div>
+        <h3 className="mb-2 text-sm font-semibold">Bid Board</h3>
+        <Button variant="outline" size="sm" disabled={!openAuctions.length} onClick={() => openAuctions.forEach((l) => closeListing(l.id))}>End open auctions</Button>
       </div>
       <div>
         <h3 className="mb-2 text-sm font-semibold">Swiggy account</h3>

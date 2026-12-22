@@ -39,7 +39,7 @@ Roommates add their own dishes to a single cart and pay one delivery fee. Split 
 
 ### Let the hostel decide
 
-<img src="docs/images/feast.jpg" alt="Campus Feast voting and planning screens" width="100%">
+<img src="docs/images/feast.jpg" alt="Campus Feast voting and results screens" width="100%">
 
 Campus Feast turns a farewell dinner into a fair contest. Students vote, the top five kitchens bid a discount, and winners are scored on votes, price, rating and capacity. The deepest discount doesn't win by default.
 

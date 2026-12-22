@@ -35,11 +35,10 @@ export function ListingCard({ listing: l, now }: { listing: Listing; now: number
         </div>
         <div className="mt-4">
           {l.closed
-            ? <Badge tone={l.winner ? 'leaf' : 'neutral'}>{l.winner ? `Won by ${l.winner}` : 'Ended with no bids'}</Badge>
-            : <div className="flex gap-2">
-                {!l.mine && <Button className="flex-1" disabled={leading || current >= l.original} onClick={bid}>{leading ? 'You’re leading' : current >= l.original ? 'At the price cap' : `Bid ${rupees(next)}`}</Button>}
-                <Button variant="outline" className={l.mine ? 'flex-1' : undefined} onClick={() => closeListing(l.id)}>End now (demo)</Button>
-              </div>}
+            ? <Badge tone={l.winner ? 'leaf' : 'neutral'}>{l.winner === 'You' ? `You won. Collect from ${l.seller.split(',')[0]} at Gate 2` : l.winner ? `Won by ${l.winner}` : 'Ended with no bids'}</Badge>
+            : l.mine
+              ? <p className="text-sm text-ink-soft">Open for bids. You’ll see the winner here.</p>
+              : <Button block disabled={leading || current >= l.original} onClick={bid}>{leading ? 'You’re leading' : current >= l.original ? 'At the price cap' : `Bid ${rupees(next)}`}</Button>}
         </div>
       </div>
     </li>

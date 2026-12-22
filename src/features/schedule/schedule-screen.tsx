@@ -22,10 +22,14 @@ const MEAL_NAMES = Object.keys(MEALS) as MealName[];
 
 export function ScheduleScreen() {
   const { scheduled, demand, scheduleMeal, cancelMeal, clock } = useApp();
-  const [form, setForm] = useState({ meal: 'Breakfast' as MealName, restaurantId: 'r2', itemId: 'r2:0', slot: '7:30 AM' });
+  const [form, setForm] = useState<{ meal: MealName; restaurantId: string; itemId: string; slot: string }>(() => {
+    const meal: MealName = clock === 'night' ? 'Lunch' : 'Breakfast';
+    return { meal, restaurantId: 'r2', itemId: 'r2:0', slot: MEALS[meal].slots[0] };
+  });
   const restaurant = NEARBY_PARTNERS.find((r) => r.id === form.restaurantId)!;
   const item = restaurant.menu.find((i) => i.id === form.itemId) ?? restaurant.menu[0];
-  const { cutoff, slots } = MEALS[form.meal];
+  const { cutoff, closedAtNight, slots } = MEALS[form.meal];
+  const closed = clock === 'night' && closedAtNight;
   const booked = demand[demandKey(form)] ?? 0;
 
   const submit = () => {
@@ -41,8 +45,8 @@ export function ScheduleScreen() {
         <SelectField label="Kitchen" value={restaurant.id} onChange={(id) => setForm({ ...form, restaurantId: id, itemId: `${id}:0` })} options={NEARBY_PARTNERS.map((r) => ({ value: r.id, label: r.name }))} />
         <SelectField label="Dish" value={item.id} onChange={(itemId) => setForm({ ...form, itemId })} options={restaurant.menu.map((i) => ({ value: i.id, label: `${i.name}, ${rupees(i.price)}` }))} />
         <div><p className="mb-2 text-sm font-medium text-ink-soft">Collect at</p><div className="flex flex-wrap gap-2">{slots.map((s) => <Chip key={s} selected={s === form.slot} onClick={() => setForm({ ...form, slot: s })}>{s}</Chip>)}</div></div>
-        <Muted>{HANDOFF_RULES[clock].points[0]}. {booked > 0 ? `${plural(booked, 'student')} booked this slot.` : 'Be the first to book this slot.'} Order by {cutoff}.</Muted>
-        <Button size="lg" block onClick={submit}>Book {form.meal.toLowerCase()} · {rupees(item.price)}</Button>
+        <Muted>{HANDOFF_RULES[clock].points[0]}. {booked > 0 ? `${plural(booked, 'student')} booked this slot.` : !closed && 'Be the first to book this slot.'} {closed ? `Orders closed at ${cutoff}.` : `Order by ${cutoff}.`}</Muted>
+        <Button size="lg" block disabled={closed} onClick={submit}>{closed ? `${form.meal} orders are closed` : `Book ${form.meal.toLowerCase()} · ${rupees(item.price)}`}</Button>
       </Card>
       <Section title="Your bookings">
         {!scheduled.length && <EmptyState icon={CalendarClock} title="Nothing booked yet">Choose a meal above to start.</EmptyState>}

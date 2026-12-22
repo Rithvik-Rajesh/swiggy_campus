@@ -1,4 +1,6 @@
 'use client';
+import { useEffect, useState } from 'react';
+import { StickyAction } from '@/components/layout/screen';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardTitle, Muted } from '@/components/ui/card';
@@ -28,7 +30,7 @@ export function PlanStage() {
           <Muted className="mt-5 border-t border-line pt-4">For feasts, the campus widens delivery from 3 km to 10 km, so kitchens farther away can take part.</Muted>
         </div>
       </Card>
-      <Button size="lg" block onClick={() => setStage(1)}>Open voting</Button>
+      <StickyAction><Button size="lg" block onClick={() => setStage(1)}>Open voting</Button></StickyAction>
     </>
   );
 }
@@ -47,19 +49,28 @@ export function VoteStage({ shops }: Ranking) {
           ))}
         </ul>
       </Card>
-      <Button size="lg" block disabled={!feast.myVote} onClick={() => setFeastStage(2)}>{feast.myVote ? 'Close voting, invite the top 5' : 'Vote to continue'}</Button>
+      <StickyAction><Button size="lg" block disabled={!feast.myVote} onClick={() => setFeastStage(2)}>{feast.myVote ? 'Close voting, invite the top 5' : 'Vote to continue'}</Button></StickyAction>
     </>
   );
 }
 
 export function BidStage({ shortlist }: Ranking) {
   const { feast, collectBids, setFeastStage } = useApp();
+  /** Bids shown so far; null until bidding opens. */
+  const [arrived, setArrived] = useState<number | null>(null);
+  const total = shortlist.length;
+  const bidding = arrived !== null && !feast.bidsIn;
+  useEffect(() => {
+    if (arrived === null || feast.bidsIn) return;
+    const timer = setTimeout(() => (arrived === total ? collectBids() : setArrived(arrived + 1)), 650);
+    return () => clearTimeout(timer);
+  }, [arrived, total, feast.bidsIn, collectBids]);
   return (
     <>
       <Card><CardTitle>Five kitchens, {FEAST.slots} places</CardTitle><Muted className="mt-1">Each offers a discount it funds itself, up to {FEAST.maxDiscount}%.</Muted>
-        <ul className="mt-2">{shortlist.map(({ restaurant, votes, bid }) => <ShopRow key={restaurant.id} restaurant={restaurant} detail={`${votes} votes · rated ${restaurant.rating}`} trailing={feast.bidsIn ? <span className="display text-xl text-ember-deep">{bid}% off</span> : <span className="text-sm text-ink-soft">Waiting</span>} />)}</ul>
+        <ul className="mt-2">{shortlist.map(({ restaurant, votes, bid }, i) => <ShopRow key={restaurant.id} restaurant={restaurant} detail={`${votes} votes · rated ${restaurant.rating}`} trailing={feast.bidsIn || (arrived ?? 0) > i ? <span className="display animate-enter text-xl text-ember-deep">{bid}% off</span> : <span className="text-sm text-ink-soft">{bidding ? 'Deciding…' : 'Invited'}</span>} />)}</ul>
       </Card>
-      <Button size="lg" block onClick={() => (feast.bidsIn ? setFeastStage(3) : collectBids())}>{feast.bidsIn ? 'Pick the winners' : 'Collect bids (simulated)'}</Button>
+      <StickyAction><Button size="lg" block disabled={bidding} onClick={() => (feast.bidsIn ? setFeastStage(3) : setArrived(0))}>{feast.bidsIn ? 'Pick the winners' : bidding ? `${arrived} of ${total} bids in` : 'Open bidding'}</Button></StickyAction>
     </>
   );
 }
@@ -80,9 +91,11 @@ export function ResultStage({ ranked }: Ranking) {
         <Muted className="mt-1">Scored {w.votes * 100}% votes, {w.discount * 100}% discount, {w.rating * 100}% rating and {w.capacity * 100}% capacity, so the deepest discount doesn’t win by default.</Muted>
         <ul className="mt-2">{ranked.map(({ restaurant, bid, score }, i) => <ShopRow key={restaurant.id} restaurant={restaurant} detail={`${bid}% off${bid === deepest ? ' (deepest)' : ''} · score ${score.toFixed(2)}`} trailing={i < FEAST.slots ? <Badge tone="leaf">Selected</Badge> : <Badge>Not this time</Badge>} />)}</ul>
       </Card>
-      <Button size="lg" block disabled={placing} onClick={order}>{placing ? 'Placing order…' : `Order ${plural(FEAST.headcount, 'meal')} · ${rupees(total)}`}</Button>
-      <Muted className="text-center">{dish.name} from {winner.restaurant.name}</Muted>
       <Button variant="quiet" block onClick={() => setFeastStage(0)}>Plan another feast</Button>
+      <StickyAction>
+        <Button size="lg" block disabled={placing} onClick={order}>{placing ? 'Placing order…' : `Order ${plural(FEAST.headcount, 'meal')} · ${rupees(total)}`}</Button>
+        <Muted className="mt-2 text-center">{dish.name} from {winner.restaurant.name}, {rupees(total / FEAST.headcount)} a head</Muted>
+      </StickyAction>
     </>
   );
 }

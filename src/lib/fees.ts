@@ -1,7 +1,7 @@
 import type { Clock, Pass } from '@/types';
 
 const DELIVERY = 30;
-const REP_HANDOFF = 15;
+export const REP_HANDOFF = 15;
 
 export interface Bill {
   subtotal: number; delivery: number; handoff: number; total: number; saved: number; passNote?: string;

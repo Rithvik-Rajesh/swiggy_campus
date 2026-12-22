@@ -12,7 +12,7 @@ export function RestaurantCard({ restaurant: r, layout = 'wide', note, priority 
   return (
     <Link href={`/restaurant/${r.id}`} className={cn('group block', compact && 'w-42 shrink-0 snap-start')}>
       <div className="relative">
-        <FoodImage src={r.photo} alt="" priority={priority} sizes={compact ? '168px' : '380px'} className={cn('rounded-3xl', compact ? 'aspect-[4/5]' : 'aspect-[16/10]')} />
+        <FoodImage src={r.photo} alt="" priority={priority} sizes={compact ? '168px' : '380px'} className={cn('rounded-3xl', compact ? 'aspect-square' : 'aspect-[16/10]')} />
         <Badge tone="glass" className="absolute bottom-3 left-3">{r.eta} min</Badge>
       </div>
       <div className="px-1 pt-3">
@@ -22,7 +22,7 @@ export function RestaurantCard({ restaurant: r, layout = 'wide', note, priority 
         </div>
         <p className="mt-1 truncate text-sm text-ink-soft">{r.cuisine}</p>
         {compact
-          ? <p className="mt-1 flex items-center gap-2 truncate text-sm text-ink-soft"><Rating value={r.rating} className="text-ink" />{note && <span className="truncate">{note}</span>}</p>
+          ? <p className="mt-1 flex items-center gap-2 truncate text-sm text-ink-soft"><Rating value={r.rating} className="text-ink" /><span className="truncate">{note ?? `${r.km} km`}</span></p>
           : <p className="mt-0.5 truncate text-sm text-ink-soft">{[r.area, r.km > 0 && `${r.km} km`, r.costForTwo].filter(Boolean).join(' · ')}</p>}
       </div>
     </Link>

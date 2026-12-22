@@ -1,9 +1,10 @@
 'use client';
-import { Sparkles } from 'lucide-react';
+import { Sparkles, UtensilsCrossed } from 'lucide-react';
 import { Screen } from '@/components/layout/screen';
 import { Button } from '@/components/ui/button';
 import { Card, CardTitle, Muted } from '@/components/ui/card';
 import { Chip } from '@/components/ui/chip';
+import { EmptyState } from '@/components/ui/empty-state';
 import { Section } from '@/components/ui/section';
 import { Segmented } from '@/components/ui/segmented';
 import { HANDOFF_RULES } from '@/data/campus';
@@ -47,9 +48,11 @@ export function RoomScreen() {
   };
 
   return (
-    <Screen title="Order as a room" description={`${room.name}. Everyone picks, one delivery fee.`} className="space-y-7">
-      <Section title="Who's choosing?"><MemberPicker members={room.members} picks={room.picks} selected={room.acting} onSelect={(acting) => updateRoom({ acting })} /></Section>
+    <Screen title="Order as a room" description={`${room.name}. Everyone picks, one delivery fee.`} className="space-y-7"
+      footer={count > 0 ? <Button size="lg" block disabled={placing} onClick={submit}>{placing ? 'Placing order…' : `Order for the room · ${rupees(bill.total)}`}</Button> : undefined}>
+      <Section title="Who’s choosing?"><MemberPicker members={room.members} picks={room.picks} selected={room.acting} onSelect={(acting) => updateRoom({ acting })} /></Section>
       <Section title="Pick one kitchen"><RestaurantPicker restaurants={NEARBY_PARTNERS.filter((r) => r.open[clock])} selected={room.restaurantId} onSelect={chooseRoomRestaurant} /></Section>
+      {!restaurant && <EmptyState icon={UtensilsCrossed} title="Choose a kitchen to begin">Then tap each roommate to add their dishes.</EmptyState>}
       {restaurant && (
         <Section title={`${room.acting === 0 ? 'Your' : `${room.members[room.acting]}’s`} picks`} description={restaurant.name}>
           <Card className="py-1.5"><ul>{restaurant.menu.map((i) => <MenuItemRow key={i.id} size="sm" item={i} quantity={room.picks[room.acting][i.id] ?? 0} onChange={(d) => changePick(i.id, d)} />)}</ul></Card>
@@ -83,7 +86,6 @@ export function RoomScreen() {
               </Card>
             )}
             <BillSummary bill={bill} discount={discount} />
-            <Button size="lg" block disabled={placing} onClick={submit}>{placing ? 'Placing order…' : `Order for the room · ${rupees(bill.total)}`}</Button>
           </div>
         </Section>
       )}

@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { Screen } from '@/components/layout/screen';
 import { EmptyState } from '@/components/ui/empty-state';
 import { FoodImage } from '@/components/ui/food-image';
-import { ORDER_STEPS } from '@/data/campus';
+import { ORDER_STEPS, STEP } from '@/data/campus';
 import { rupees } from '@/lib/format';
 import { useApp } from '@/store/app';
 
@@ -16,7 +16,7 @@ export function OrdersScreen() {
       {orders.map((o) => (
         <Link key={o.id} href={`/orders/${o.id}`} className="flex items-center gap-4 rounded-3xl bg-ivory p-3 pr-5 shadow-lift">
           <FoodImage src={o.photo} alt="" sizes="72px" className="size-18 shrink-0 rounded-2xl" />
-          <div className="min-w-0 flex-1"><p className="truncate font-semibold">{o.restaurantName}</p><p className="truncate text-sm text-ink-soft">{ORDER_STEPS[o.step]}</p></div>
+          <div className="min-w-0 flex-1"><p className="truncate font-semibold">{o.restaurantName}</p><p className={o.step === STEP.received ? 'truncate text-sm text-ink-soft' : 'truncate text-sm font-medium text-ember-deep'}>{o.step === STEP.received ? 'Collected' : ORDER_STEPS[o.step]}</p></div>
           <span className="font-medium tabular-nums">{rupees(o.total)}</span>
         </Link>
       ))}

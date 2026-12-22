@@ -1,5 +1,5 @@
 'use client';
-import { ShoppingBag } from 'lucide-react';
+import { BadgeCheck, ShoppingBag, Store } from 'lucide-react';
 import { useState } from 'react';
 import { Screen } from '@/components/layout/screen';
 import { Button, ButtonLink } from '@/components/ui/button';
@@ -9,7 +9,7 @@ import { HANDOFF_RULES } from '@/data/campus';
 import { MenuItemRow } from '@/features/restaurant/menu-item-row';
 import { cartLines, linesSubtotal } from '@/lib/cart';
 import { cn } from '@/lib/cn';
-import { calculateBill } from '@/lib/fees';
+import { calculateBill, isRepPoint, REP_HANDOFF } from '@/lib/fees';
 import { rupees } from '@/lib/format';
 import { useApp, useRestaurant } from '@/store/app';
 import { EMPTY_CART } from '@/store/slices/ordering';
@@ -42,11 +42,18 @@ export function CheckoutScreen() {
           <legend className="contents"><CardTitle>Where to collect</CardTitle></legend>
           <Muted className="mt-1.5">{detail}</Muted>
           <div className="mt-4 space-y-2.5">
-            {points.map((p) => (
-              <label key={p} className={cn('flex cursor-pointer items-center gap-3 rounded-2xl border px-4 py-3.5 text-[15px] font-medium transition-colors', p === point ? 'border-ember bg-ember-wash' : 'border-line')}>
-                <input type="radio" name="point" checked={p === point} onChange={() => setChosen(p)} className="size-4 accent-ember" />{p}
+            {points.map((p) => {
+              const rep = isRepPoint(p);
+              const Icon = rep ? BadgeCheck : Store;
+              return (
+              <label key={p} className={cn('flex cursor-pointer items-center has-focus-visible:outline-2 has-focus-visible:outline-ember-deep gap-3.5 rounded-2xl border px-4 py-3.5 text-[15px] transition-colors', p === point ? 'border-ember bg-ember-wash' : 'border-line')}>
+                <input type="radio" name="point" checked={p === point} onChange={() => setChosen(p)} className="peer sr-only" />
+                <Icon className={cn('size-5 shrink-0', p === point ? 'text-ember-deep' : 'text-ink-soft')} strokeWidth={1.75} />
+                <span className="min-w-0 flex-1"><span className="block font-semibold">{p.replace(/ \(.*\)/, '')}</span><span className="block text-sm text-ink-soft">{rep ? 'Handed over by a verified rep' : 'Collect it yourself'}</span></span>
+                <span className="font-medium">{rep ? (pass && passLeft > 0 ? 'Free' : `+${rupees(REP_HANDOFF)}`) : 'Free'}</span>
               </label>
-            ))}
+              );
+            })}
           </div>
         </fieldset>
       </Card>

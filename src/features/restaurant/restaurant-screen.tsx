@@ -46,8 +46,8 @@ export function RestaurantScreen({ id }: { id: string }) {
 
   return (
     <Screen
-      hero={<div className="relative"><FoodImage src={restaurant.photo} alt={`Food from ${restaurant.name}`} priority sizes="412px" className="aspect-[5/4]" /><BackLink href="/" className="absolute left-5 top-5" /></div>}
-      className="relative -mt-9 rounded-t-[2.25rem] bg-cream pt-7"
+      hero={<div className="relative"><FoodImage src={restaurant.photo} alt={`Food from ${restaurant.name}`} priority sizes="412px" className="aspect-[4/3]" /><BackLink href="/" className="absolute left-5 top-5" /></div>}
+      className="relative -mt-9 rounded-t-[2.25rem] bg-cream pb-28 pt-7"
     >
       <header>
         <h1 className="display text-[2.1rem]">{restaurant.name}</h1>

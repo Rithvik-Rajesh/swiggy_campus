@@ -15,11 +15,12 @@ export const HANDOFF_RULES: Record<Clock, { time: string; label: string; detail:
 
 /** The demo is set on a Saturday. */
 export const DEMO_TODAY = 'Sat';
+/** Every night has a kitchen that serves a full meal, not just snacks. */
 export const ROTA = [
-  { day: 'Mon', restaurantId: 'r7', serves: 'Rolls' }, { day: 'Tue', restaurantId: 'r3', serves: 'Snacks' },
+  { day: 'Mon', restaurantId: 'r2', serves: 'Full meal' }, { day: 'Tue', restaurantId: 'r1', serves: 'Full meal' },
   { day: 'Wed', restaurantId: 'r6', serves: 'Full meal' }, { day: 'Thu', restaurantId: 'r1', serves: 'Full meal' },
-  { day: 'Fri', restaurantId: 'r2', serves: 'Tiffin' }, { day: 'Sat', restaurantId: 'r6', serves: 'Full meal' },
-  { day: 'Sun', restaurantId: 'r7', serves: 'Rolls' },
+  { day: 'Fri', restaurantId: 'r2', serves: 'Full meal' }, { day: 'Sat', restaurantId: 'r6', serves: 'Full meal' },
+  { day: 'Sun', restaurantId: 'r1', serves: 'Full meal' },
 ];
 
 export const PASSES: Pass[] = [
@@ -27,8 +28,8 @@ export const PASSES: Pass[] = [
   { id: 'plus', name: 'Campus Plus', price: 199, handoffs: 20, perks: ['20 free rep hand-offs a month', 'Free delivery on scheduled meals', 'Early access to Feast voting'] },
 ];
 
-export const MEALS: Record<MealName, { cutoff: string; slots: string[] }> = {
-  Breakfast: { cutoff: '9:00 PM tonight', slots: ['7:30 AM', '8:00 AM'] },
+export const MEALS: Record<MealName, { cutoff: string; closedAtNight?: boolean; slots: string[] }> = {
+  Breakfast: { cutoff: '9:00 PM tonight', closedAtNight: true, slots: ['7:30 AM', '8:00 AM'] },
   Lunch: { cutoff: '9:00 AM tomorrow', slots: ['12:30 PM', '1:00 PM', '1:30 PM'] },
   Dinner: { cutoff: '4:00 PM tomorrow', slots: ['7:30 PM', '8:30 PM'] },
 };

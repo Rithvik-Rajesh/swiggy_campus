@@ -18,20 +18,29 @@ export const BackLink = ({ href, className }: { href: string; className?: string
   </Link>
 );
 
-/** Scrolling page body. Every screen uses this. */
+/** Scrolling page body. Every screen uses this. Sub-pages get a pinned bar with a back button. */
 export const Screen = ({ title, description, backHref, hero, footer, children, className }: Props) => (
   <div className="flex h-full flex-col">
     <main className="scrollbar-none min-h-0 flex-1 overflow-y-auto overflow-x-hidden">
       {hero}
-      {title && (
-        <header className="px-5 pb-5 pt-7">
-          {backHref && <BackLink href={backHref} className="mb-5" />}
-          <h1 className="display text-[2.1rem]">{title}</h1>
-          {description && <p className="mt-2 text-[15px] text-ink-soft">{description}</p>}
+      {title && (backHref ? (
+        <header className="sticky top-0 z-20 flex items-center gap-3.5 bg-cream/95 px-5 py-3 backdrop-blur">
+          <BackLink href={backHref} />
+          <div className="min-w-0"><h1 className="display truncate text-[1.45rem]">{title}</h1>{description && <p className="mt-0.5 text-sm leading-snug text-ink-soft">{description}</p>}</div>
         </header>
-      )}
-      <div className={cn('space-y-5 px-5', footer ? 'pb-8' : 'pb-32', className)}>{children}</div>
+      ) : (
+        <header className="px-5 pb-5 pt-6 md:pt-4">
+          <h1 className="display text-[2.1rem]">{title}</h1>
+          {description && <p className="mt-1.5 text-[15px] text-ink-soft">{description}</p>}
+        </header>
+      ))}
+      <div className={cn('animate-enter space-y-5 px-5 pb-8', backHref && title && 'pt-3', className)}>{children}</div>
     </main>
-    {footer && <div className="border-t border-line bg-ivory px-5 pb-6 pt-4">{footer}</div>}
+    {footer && <div className="border-t border-line/70 bg-ivory px-5 pb-5 pt-4">{footer}</div>}
   </div>
+);
+
+/** Main action that stays in view at the bottom of a scrolling screen. */
+export const StickyAction = ({ children }: { children: ReactNode }) => (
+  <div className="sticky bottom-0 z-10 -mx-5 !-mb-8 bg-linear-to-t from-cream from-70% to-transparent px-5 pb-4 pt-6">{children}</div>
 );
