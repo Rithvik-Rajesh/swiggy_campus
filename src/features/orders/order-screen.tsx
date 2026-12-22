@@ -5,6 +5,7 @@ import { Button, ButtonLink } from '@/components/ui/button';
 import { Card, CardTitle, Muted } from '@/components/ui/card';
 import { EmptyState } from '@/components/ui/empty-state';
 import { ORDER_STEPS, STEP } from '@/data/campus';
+import { isRepPoint } from '@/lib/fees';
 import { rupees } from '@/lib/format';
 import { useApp } from '@/store/app';
 import { runOrder } from '@/store/order-progress';
@@ -19,7 +20,7 @@ export function OrderScreen({ id }: { id: string }) {
   return (
     <Screen title={received ? 'Enjoy your meal.' : ORDER_STEPS[order.step]} description={`${order.restaurantName} · Order ${order.id}`} backHref="/orders"
       footer={order.step === STEP.ready ? <Button size="lg" block onClick={() => setStep(id, STEP.received)}>I have my order</Button> : undefined}>
-      {order.step === STEP.atGate && (
+      {order.step === STEP.atGate && isRepPoint(order.point) && (
         <section className="rounded-3xl bg-ink p-5 text-ivory">
           <ScanLine className="size-7 text-ember-wash" strokeWidth={1.5} />
           <h2 className="display mt-3 text-xl">Priya is at the gate</h2>

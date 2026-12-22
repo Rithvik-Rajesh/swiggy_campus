@@ -35,7 +35,7 @@ export function RoomScreen() {
   const lines = cartLines(restaurant, mergePicks(room.picks));
   const count = linesCount(lines);
   const subtotal = linesSubtotal(lines);
-  const discount = room.comboApplied ? Math.round(subtotal * COMBO_RATE) : 0;
+  const discount = room.comboApplied && count >= COMBO_MIN ? Math.round(subtotal * COMBO_RATE) : 0;
   const point = HANDOFF_RULES[clock].points[0];
   const bill = calculateBill({ point, subtotal: subtotal - discount, clock, pass, passLeft });
   const fees = bill.delivery + bill.handoff;

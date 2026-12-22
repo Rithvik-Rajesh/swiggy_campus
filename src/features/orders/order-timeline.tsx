@@ -1,12 +1,14 @@
 import { Check } from 'lucide-react';
 import { ORDER_STEPS, STEP } from '@/data/campus';
 import { cn } from '@/lib/cn';
+import { isRepPoint } from '@/lib/fees';
 import type { Order } from '@/types';
 
 export function OrderTimeline({ order }: { order: Order }) {
   return (
     <ol>
       {ORDER_STEPS.map((label, i) => {
+        if (i === STEP.repHasIt && !isRepPoint(order.point)) return null;
         const done = i < order.step || order.step === STEP.received;
         const current = i === order.step && !done;
         return (
