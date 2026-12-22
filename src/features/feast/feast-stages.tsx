@@ -25,7 +25,7 @@ export function PlanStage() {
         <div className="p-3 pt-5">
           <CardTitle className="text-2xl">{FEAST.name}</CardTitle>
           <dl className="mt-4 grid grid-cols-2 gap-4 text-[15px]">
-            {[['When', FEAST.date], ['Guests', FEAST.headcount], ['Budget', FEAST.budget], ['Collect at', FEAST.point]].map(([k, v]) => <div key={k}><dt className="text-sm text-ink-soft">{k}</dt><dd className="font-medium">{v}</dd></div>)}
+            {[['When', FEAST.date], ['Guests', FEAST.headcount], ['Budget', `${rupees(FEAST.budgetPerHead)} a head`], ['Collect at', FEAST.point]].map(([k, v]) => <div key={k}><dt className="text-sm text-ink-soft">{k}</dt><dd className="font-medium">{v}</dd></div>)}
           </dl>
           <Muted className="mt-5 border-t border-line pt-4">For feasts, the campus widens delivery from 3 km to 10 km, so kitchens farther away can take part.</Muted>
         </div>
@@ -81,9 +81,11 @@ export function ResultStage({ ranked }: Ranking) {
   const [winner] = ranked;
   const { weights: w } = FEAST;
   const deepest = Math.max(...ranked.map((r) => r.bid));
-  const dish = winner.restaurant.menu[0];
+  const perHead = (price: number) => price * (1 - winner.bid / 100);
+  // Every feast kitchen has at least one dish that fits the budget after its discount.
+  const dish = winner.restaurant.menu.find((i) => perHead(i.price) <= FEAST.budgetPerHead)!;
   const full = dish.price * FEAST.headcount;
-  const total = full * (1 - winner.bid / 100);
+  const total = perHead(full);
   const order = () => place({ restaurant: winner.restaurant, lines: [{ item: dish, quantity: FEAST.headcount }], source: 'feast', point: `${FEAST.point} (campus rep)`, total, saved: 0 }, () => track({ saved: full - total }));
   return (
     <>

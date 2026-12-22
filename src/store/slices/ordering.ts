@@ -50,9 +50,11 @@ export const createOrderingSlice: Slice<OrderingSlice> = (set, get) => ({
       lines: lines.map((l) => ({ name: l.item.name, quantity: l.quantity, veg: l.item.veg })),
     };
     const rep = isRepPoint(point);
+    const usesPass = rep && source !== 'feast' && !!get().pass && get().passLeft > 0;
     set((s) => ({
       orders: [order, ...s.orders],
-      passLeft: s.pass && rep && s.passLeft > 0 ? s.passLeft - 1 : s.passLeft,
+      passLeft: usesPass ? s.passLeft - 1 : s.passLeft,
+      passUsed: usesPass ? s.passUsed + 1 : s.passUsed,
       resaleItems: [...s.resaleItems, ...lines.filter((l) => l.item.sealed).map((l) => ({ id: `${orderId}:${l.item.id}`, name: l.item.name, photo: l.item.photo, original: l.item.price }))],
     }));
     get().track({ orders: 1, gmv: total, handoffs: rep ? 1 : 0, saved });

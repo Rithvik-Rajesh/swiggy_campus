@@ -5,7 +5,7 @@ import { useApp } from './app';
 
 const running = new Set<string>();
 
-/** Moves a demo order forward until it needs a person: the rep scan at the gate, or collection. Desk pickups have no rep scan. */
+/** Moves a demo order forward until it needs a person: the rep scan at the gate (rep hand-offs only), or collection. */
 export function runOrder(id: string) {
   if (running.has(id)) return;
   running.add(id);
@@ -15,7 +15,7 @@ export function runOrder(id: string) {
     if (!order || (rep && order.step === STEP.atGate) || order.step >= STEP.ready) { running.delete(id); return; }
     const step = !rep && order.step === STEP.atGate ? STEP.ready : order.step + 1;
     useApp.getState().setOrderStep(id, step);
-    if (rep && step === STEP.atGate) toast('Your order reached Gate 2', { description: 'A campus rep needs to scan it.' });
+    if (step === STEP.atGate) toast('Your order reached Gate 2', { description: rep ? 'A campus rep needs to scan it.' : 'The desk is checking it in.' });
     if (step === STEP.ready) toast.success('Your order is ready to collect');
     setTimeout(tick, 2200);
   };

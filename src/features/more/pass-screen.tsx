@@ -15,11 +15,12 @@ export function PassScreen() {
       {PASSES.map((p) => {
         const dark = p.id === 'owl';
         const active = pass?.id === p.id;
+        const usedUp = active && passLeft === 0;
         return (
           <section key={p.id} className={cn('rounded-[2rem] p-6 shadow-lift', dark ? 'bg-ink text-ivory' : 'bg-ivory')}>
             <div className="flex items-baseline justify-between"><h2 className="display text-[1.75rem]">{p.name}</h2><p><span className="display text-2xl">{rupees(p.price)}</span> <span className="text-sm opacity-75">a month</span></p></div>
             <ul className="my-6 space-y-3 text-[15px]">{p.perks.map((perk) => <li key={perk} className="flex gap-3"><Check className={cn('mt-0.5 size-4.5 shrink-0', dark ? 'text-ember-wash' : 'text-ember')} />{perk}</li>)}</ul>
-            <Button block disabled={active} variant={dark ? 'primary' : 'dark'} onClick={() => { buyPass(p.id); toast.success(`${p.name} is active`); }}>{active ? 'Active' : `Get ${p.name}`}</Button>
+            <Button block disabled={active && !usedUp} variant={dark ? 'primary' : 'dark'} onClick={() => { buyPass(p.id); toast.success(`${p.name} is active`); }}>{usedUp ? `Renew ${p.name}` : active ? 'Active' : `Get ${p.name}`}</Button>
           </section>
         );
       })}
